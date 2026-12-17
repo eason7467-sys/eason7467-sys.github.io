@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>易趣 YI QU — 游戏技术美术 & 游戏策划作品集</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- 固定顶栏 -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <div class="brand-mark">易</div>
+        <div class="brand-name">易趣 <span>YI QU</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#gallery">作品展馆</a>
+        <a href="#skills">核心能力</a>
+        <a href="#gaming">游戏履历</a>
+        <a href="#contact">联系合作</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn icon-btn" id="themeToggle" title="切换暗夜画廊 / 浅色杂志主题">☀ 浅色杂志</button>
+        <a class="btn btn-primary" id="navResumeBtn" href="./assets/易趣_实习简历.pdf" target="_blank">查看简历 PDF</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero 首屏 + Demo Reel 剧院 -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-top-rule">
+          <div class="r-l"></div>
+          <div class="r-r"></div>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow" id="heroBadge">Technical Artist &amp; Game Designer Intern</div>
+            <h1 class="hero-title" id="heroHeadline">
+              用<em>技术美术</em>打通渲染管线，<br />以<em>玩家视角</em>构建玩法闭环。
+            </h1>
+            <p class="hero-desc" id="heroDesc"></p>
+
+            <div class="hero-cta">
+              <button class="btn btn-primary" id="playReelBtn">▶ 观看 UE5 雨天代表作</button>
+              <a class="btn btn-ghost" href="#gallery">浏览全部作品</a>
+              <button class="btn" id="copyEmailHero">复制邮箱</button>
+            </div>
+
+            <div class="stats-strip" id="statsStrip"></div>
+          </div>
+
+          <!-- 右侧 Demo Reel 剧院卡片 -->
+          <div class="reel-card" id="reelCard" title="点击播放个人作品总混剪">
+            <div class="reel-visual" id="reelVisual">
+              <div class="reel-top">
+                <span class="reel-pill">SHOWREEL · 2026</span>
+                <span class="reel-dur" id="reelDur">01:30</span>
+              </div>
+              <div class="reel-center">
+                <div class="play-ring">▶</div>
+              </div>
+              <div class="reel-bottom">
+                <h3 id="reelTitle">2026 个人作品总混剪 Demo Reel</h3>
+                <p id="reelSub"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 作品展馆 -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-head-l">
+            <span class="sec-num">01</span>
+            <h2 class="sec-cn">精选作品展馆</h2>
+          </div>
+          <div class="sec-head-r">Selected Works &amp; Breakdowns</div>
+        </div>
+
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-btn active" data-filter="all">全部作品</button>
+          <button class="filter-btn" data-filter="ta">技术美术 &amp; 插件</button>
+          <button class="filter-btn" data-filter="art">三维美术作品</button>
+          <button class="filter-btn" data-filter="design">游戏策划 &amp; 黑客松</button>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 02 核心能力矩阵 -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-head-l">
+            <span class="sec-num">02</span>
+            <h2 class="sec-cn">核心技术栈与专业能力</h2>
+          </div>
+          <div class="sec-head-r">Technical &amp; Creative Capabilities</div>
+        </div>
+        <div class="skills-grid" id="skillsGrid"></div>
+      </div>
+    </section>
+
+    <!-- 03 深度游戏履历 -->
+    <section class="section" id="gaming">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-head-l">
+            <span class="sec-num">03</span>
+            <h2 class="sec-cn">深度游戏履历</h2>
+          </div>
+          <div class="sec-head-r">Hardcore Gaming Profile</div>
+        </div>
+
+        <div class="gaming-grid">
+          <div class="fps-panel">
+            <div class="panel-title">
+              <span id="fpsHeadline">FPS / 战术竞技与撤离射击 · 累计 4300h+</span>
+              <span style="font-size:11px;color:var(--brass)">CORE GENRE</span>
+            </div>
+            <div class="bar-list" id="fpsBars"></div>
+          </div>
+
+          <div class="other-panel">
+            <div class="panel-title">
+              <span>3A 开放世界 / 竞速 / 合作与休闲</span>
+              <span style="font-size:11px;color:var(--brass)">BROAD SPECTRUM</span>
+            </div>
+            <div class="other-tags" id="otherGames"></div>
+            <p class="gamer-insight">
+              长期深耕高强度 PVP 战术射击与撤离玩法，对<strong>地图攻防动线、掩体视线博弈、局内经济循环、技能与枪械数值平衡</strong>拥有扎实的一手体感；同时广泛体验 3A 叙事、双人合作与卡牌博弈机制，支撑快速原型与数值仿真落地。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚联系区 -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer-box">
+        <div class="footer-left">
+          <h3>期待加入游戏项目组，贡献实际产出</h3>
+          <p>北京科技大学 · 环境工程（2028 届）｜ 可实习 3 个月（到岗时间可议）｜ 求职意向：技术美术（TA）/ 游戏策划实习生</p>
+        </div>
+        <div class="footer-actions" id="footerActions"></div>
+      </div>
+      <div class="copyright">
+        © 2026 易趣 (YI QU) · 个人作品集网站 · 黑金极简编辑风设计
+      </div>
+    </div>
+  </footer>
+
+  <!-- 沉浸式作品详情弹窗 -->
+  <div class="modal-backdrop" id="projectModal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 id="modalTitle">项目名称</h3>
+          <p id="modalMeta">角色与技术栈</p>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- 拆解图全屏放大灯箱 -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" alt="拆解图放大预览" />
+  </div>
+
+  <!-- 复制成功轻提示 -->
+  <div class="toast" id="toast">已复制到剪贴板</div>
+
+  <script src="./portfolio-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
