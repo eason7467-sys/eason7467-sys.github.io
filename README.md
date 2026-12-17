@@ -1,4 +1,4 @@
-# 易趣 (YI QU) · 个人作品集网站
+#个人作品集网站
 
 - **在线访问**：https://eason7467-sys.github.io/
 - **医院废墟场景图集直达**：https://eason7467-sys.github.io/#hospital-and-gaia
