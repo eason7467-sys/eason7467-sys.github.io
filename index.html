@@ -1,191 +1,306 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>易趣 YI QU — 游戏技术美术 & 游戏策划作品集</title>
+  <title>EACH RECORDS — 易趣 (Each) 3D 卧式黑胶唱片机作品集</title>
+  <meta name="description" content="易趣（Each）技术美术与工具开发 3D 交互式发烧级胡桃木黑胶唱片机作品集，收录 UE 5.8 雨天系统、随课 StudyLeaf 4.0、B2UE Bridge 3.1.2 与三维美术作品。" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
+<body data-route="home">
 
-  <!-- 固定顶栏 -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a class="brand" href="#top">
-        <div class="brand-mark">易</div>
-        <div class="brand-name">易趣 <span>YI QU</span></div>
-      </a>
+  <!-- 实时 3D WebGL 画布（全屏底层） -->
+  <canvas id="vinylCanvas" aria-label="3D 卧式发烧级胡桃木黑胶唱片机交互画布"></canvas>
 
-      <nav class="nav-links">
-        <a href="#gallery">作品展馆</a>
-        <a href="#skills">核心能力</a>
-        <a href="#gaming">游戏履历</a>
-        <a href="#contact">联系合作</a>
-      </nav>
+  <!-- 装碟仪式阶段悬浮微标（仅在放片/换片仪式动画期间淡入显示） -->
+  <div class="load-phase-badge" id="loadPhaseBadge" aria-live="polite">装载黑胶 · LOADING RECORD</div>
 
-      <div class="nav-actions">
-        <button class="btn icon-btn" id="themeToggle" title="切换暗夜画廊 / 浅色杂志主题">☀ 浅色杂志</button>
-        <a class="btn btn-primary" id="navResumeBtn" href="./assets/易趣_实习简历.pdf" target="_blank">查看简历 PDF</a>
-      </div>
+  <!-- 启动加载遮罩 -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-disc"></div>
+    <p class="loading-text">正在加载作品集 · EACH RECORDS</p>
+  </div>
+
+  <!-- 极简顶部玻璃导航栏（完全呼应 FAFA RECORDS 比例与质感） -->
+  <header class="site-header">
+    <nav class="nav-left" aria-label="主导航">
+      <button class="glass-pill nav-pill active" data-nav="home">Home</button>
+      <button class="glass-pill nav-pill" data-nav="projects">Projects</button>
+      <button class="glass-pill nav-pill" data-nav="about">About</button>
+    </nav>
+
+    <a class="brand-logo" href="#home" id="brandLogo" aria-label="返回首页">each</a>
+
+    <div class="nav-right">
+      <button class="sound-btn needs-unlock" id="soundBtn" aria-label="切换声音" title="开启或静音清吧黑胶爵士">
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <button class="dark-pill" id="contactNavBtn">Contact</button>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero 首屏 + Demo Reel 剧院 -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-top-rule">
-          <div class="r-l"></div>
-          <div class="r-r"></div>
+  <!-- ==================== 视图 1：#home 首屏 HUD ==================== -->
+  <section class="hud-layer hud-home active" id="hudHome" aria-label="首页导览">
+    <div class="home-bottom-left">
+      <div class="home-welcome">Welcome to each's portfolio 2026</div>
+      <div class="home-focus">FOCUS ON Technical Art / Real-time Rendering / Tooling / 3D</div>
+      <div class="home-micro-tip" id="homeMicroTip">拖拽 360° 欣赏唱机 · 点 START/STOP 或 S 型唱臂启停 · 点 33/45 变速 · 点唱片进架选碟</div>
+    </div>
+
+    <div class="home-bottom-right">
+      <button class="explore-pill" id="exploreBtn">
+        <span>SCROLL OR TAP TO EXPLORE</span>
+        <span class="arrow">↓</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 视图 2：#projects 3D 唱片架 HUD ==================== -->
+  <section class="hud-layer hud-projects" id="hudProjects" aria-label="3D 唱片架选片">
+    <button class="carousel-arrow left" id="prevRecordBtn" aria-label="上一张唱片" title="上一张 (←)">‹</button>
+    <button class="carousel-arrow right" id="nextRecordBtn" aria-label="下一张唱片" title="下一张 (→)">›</button>
+
+    <div class="projects-bottom">
+      <div class="projects-meta">
+        <div class="projects-counter" id="carouselCounter">02 / 09</div>
+        <div class="projects-name" id="carouselTitle">UE 5.8 写实雨天系统</div>
+        <div class="projects-sub" id="carouselSub">Project 01 · Real-time Rendering</div>
+      </div>
+
+      <button class="soft-cta-pill" id="loadRecordBtn">LOAD RECORD</button>
+
+      <div class="projects-hint">横向拖拽 / 滚轮 / ← → 换碟 · Enter 装机</div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图 3：#record/xx 装机旋转 HUD ==================== -->
+  <section class="hud-layer hud-record" id="hudRecord" aria-label="当前上机唱片">
+    <div class="record-bottom-left">
+      <div class="record-no" id="mountedNo">Project 01</div>
+      <div class="record-title" id="mountedTitle">UE 5.8 写实雨天与动态湿润系统</div>
+      <div class="record-sub" id="mountedSub">Rainy Weather System · Real-time Rendering</div>
+    </div>
+
+    <div class="record-bottom-right">
+      <div class="record-switch-group" aria-label="快速切换唱片">
+        <button class="glass-icon-btn" id="recPrevBtn" title="上一张作品 (←)" aria-label="上一张作品">‹</button>
+        <button class="glass-icon-btn" id="replayLoadBtn" title="重播装碟落针动画" aria-label="重播装碟动画">↻</button>
+        <button class="glass-icon-btn" id="recNextBtn" title="下一张作品 (→)" aria-label="下一张作品">›</button>
+      </div>
+      <button class="glass-pill lg" id="backToShelfBtn">← 唱片架</button>
+      <button class="soft-cta-pill view-btn" id="viewProjectBtn">
+        <span>VIEW PROJECT</span>
+        <span class="arrow">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 视图 4：#project/xx 极简编辑风详情页 ==================== -->
+  <section class="page-overlay page-project" id="pageProject" aria-label="作品详情">
+    <div class="project-scroll" id="projectScroll">
+      <div class="project-inner">
+        <div class="proj-topbar">
+          <div class="proj-back-group">
+            <button class="text-back-btn primary-back" id="projBackRecordBtn">← 返回唱机</button>
+            <span class="proj-back-sep">·</span>
+            <button class="text-back-btn" id="projBackBtn">唱片架</button>
+          </div>
+          <span class="proj-idx" id="projIdx">01 / 08</span>
         </div>
 
-        <div class="hero-grid">
-          <div>
-            <div class="eyebrow" id="heroBadge">Technical Artist &amp; Game Designer Intern</div>
-            <h1 class="hero-title" id="heroHeadline">
-              用<em>技术美术</em>打通渲染管线，<br />以<em>玩家视角</em>构建玩法闭环。
-            </h1>
-            <p class="hero-desc" id="heroDesc"></p>
+        <div class="proj-kicker" id="projKicker">PROJECT 01 · 2026</div>
+        <h1 class="proj-h1" id="projTitle">UE 5.8 写实雨天与动态湿润系统</h1>
+        <p class="proj-role" id="projRole"></p>
 
-            <div class="hero-cta">
-              <button class="btn btn-primary" id="playReelBtn">▶ 观看 UE5 雨天代表作</button>
-              <a class="btn btn-ghost" href="#gallery">浏览全部作品</a>
-              <button class="btn" id="copyEmailHero">复制邮箱</button>
+        <div class="proj-tags" id="projTags"></div>
+        <div class="proj-links" id="projLinks"></div>
+
+        <!-- 核心数据指标条 -->
+        <div class="proj-metrics" id="projMetrics"></div>
+
+        <!-- 主图与高清拆解图集 -->
+        <div class="proj-gallery" id="projGallery"></div>
+
+        <!-- 三段瑞士编辑风叙事 -->
+        <div class="proj-narrative">
+          <article class="narr-block">
+            <div class="narr-num">01</div>
+            <div>
+              <h2>一个怎样的想法</h2>
+              <p id="narrIdea"></p>
             </div>
-
-            <div class="stats-strip" id="statsStrip"></div>
-          </div>
-
-          <!-- 右侧 Demo Reel 剧院卡片 -->
-          <div class="reel-card" id="reelCard" title="点击播放个人作品总混剪">
-            <div class="reel-visual" id="reelVisual">
-              <div class="reel-top">
-                <span class="reel-pill">SHOWREEL · 2026</span>
-                <span class="reel-dur" id="reelDur">01:30</span>
-              </div>
-              <div class="reel-center">
-                <div class="play-ring">▶</div>
-              </div>
-              <div class="reel-bottom">
-                <h3 id="reelTitle">2026 个人作品总混剪 Demo Reel</h3>
-                <p id="reelSub"></p>
-              </div>
+          </article>
+          <article class="narr-block">
+            <div class="narr-num">02</div>
+            <div>
+              <h2>从想法到实现</h2>
+              <p id="narrBuild"></p>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 01 作品展馆 -->
-    <section class="section" id="gallery">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-head-l">
-            <span class="sec-num">01</span>
-            <h2 class="sec-cn">精选作品展馆</h2>
-          </div>
-          <div class="sec-head-r">Selected Works &amp; Breakdowns</div>
-        </div>
-
-        <div class="filter-bar" id="filterBar">
-          <button class="filter-btn active" data-filter="all">全部作品</button>
-          <button class="filter-btn" data-filter="ta">技术美术 &amp; 插件</button>
-          <button class="filter-btn" data-filter="art">三维美术作品</button>
-          <button class="filter-btn" data-filter="design">游戏策划 &amp; 黑客松</button>
-        </div>
-
-        <div class="projects-grid" id="projectsGrid"></div>
-      </div>
-    </section>
-
-    <!-- 02 核心能力矩阵 -->
-    <section class="section" id="skills">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-head-l">
-            <span class="sec-num">02</span>
-            <h2 class="sec-cn">核心技术栈与专业能力</h2>
-          </div>
-          <div class="sec-head-r">Technical &amp; Creative Capabilities</div>
-        </div>
-        <div class="skills-grid" id="skillsGrid"></div>
-      </div>
-    </section>
-
-    <!-- 03 深度游戏履历 -->
-    <section class="section" id="gaming">
-      <div class="container">
-        <div class="sec-head">
-          <div class="sec-head-l">
-            <span class="sec-num">03</span>
-            <h2 class="sec-cn">深度游戏履历</h2>
-          </div>
-          <div class="sec-head-r">Hardcore Gaming Profile</div>
-        </div>
-
-        <div class="gaming-grid">
-          <div class="fps-panel">
-            <div class="panel-title">
-              <span id="fpsHeadline">FPS / 战术竞技与撤离射击 · 累计 4300h+</span>
-              <span style="font-size:11px;color:var(--brass)">CORE GENRE</span>
+          </article>
+          <article class="narr-block">
+            <div class="narr-num">03</div>
+            <div>
+              <h2>性能数据与沉淀</h2>
+              <p id="narrResult"></p>
             </div>
-            <div class="bar-list" id="fpsBars"></div>
-          </div>
-
-          <div class="other-panel">
-            <div class="panel-title">
-              <span>3A 开放世界 / 竞速 / 合作与休闲</span>
-              <span style="font-size:11px;color:var(--brass)">BROAD SPECTRUM</span>
-            </div>
-            <div class="other-tags" id="otherGames"></div>
-            <p class="gamer-insight">
-              长期深耕高强度 PVP 战术射击与撤离玩法，对<strong>地图攻防动线、掩体视线博弈、局内经济循环、技能与枪械数值平衡</strong>拥有扎实的一手体感；同时广泛体验 3A 叙事、双人合作与卡牌博弈机制，支撑快速原型与数值仿真落地。
-            </p>
-          </div>
+          </article>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <!-- 页脚联系区 -->
-  <footer class="footer" id="contact">
-    <div class="container">
-      <div class="footer-box">
-        <div class="footer-left">
-          <h3>期待加入游戏项目组，贡献实际产出</h3>
-          <p>北京科技大学 · 环境工程（2028 届）｜ 可实习 3 个月（到岗时间可议）｜ 求职意向：技术美术（TA）/ 游戏策划实习生</p>
+        <!-- 底部切碟导航 -->
+        <div class="proj-footer-nav">
+          <button class="glass-pill lg" id="projPrevBtn">← 上一张唱片</button>
+          <button class="glass-pill lg" id="projRecordBtn">返回唱机</button>
+          <button class="glass-pill lg" id="projShelfBtn">唱片架</button>
+          <button class="dark-pill lg" id="projNextBtn">下一张唱片 →</button>
         </div>
-        <div class="footer-actions" id="footerActions"></div>
-      </div>
-      <div class="copyright">
-        © 2026 易趣 (YI QU) · 个人作品集网站 · 黑金极简编辑风设计
       </div>
     </div>
-  </footer>
+  </section>
 
-  <!-- 沉浸式作品详情弹窗 -->
-  <div class="modal-backdrop" id="projectModal" aria-hidden="true">
-    <div class="modal-panel" role="dialog" aria-modal="true">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <h3 id="modalTitle">项目名称</h3>
-          <p id="modalMeta">角色与技术栈</p>
+  <!-- ==================== 视图 5：#about 关于页 ==================== -->
+  <section class="page-overlay page-editorial" id="pageAbout" aria-label="关于易趣">
+    <div class="editorial-inner about-scroll">
+      <div>
+        <button class="text-back-btn" data-back-home>← Back</button>
+
+        <div class="editorial-hero">
+          <div class="about-kicker">TECHNICAL ARTIST · PIPELINE &amp; TOOLING · BEIJING</div>
+          <h1 class="giant-title">Hi, I'm Each</h1>
+          <p class="editorial-lead">
+            我是 <strong>易趣（Each）</strong>，北京科技大学（211 / 双一流）环境工程 2028 届本科在读。<br />
+            虽然是工科跨方向出身，但我很早就锚定了 <strong>实时渲染与材质 LookDev</strong> 以及 <strong>DCC–UE 自动化工具管线</strong>——习惯用数理思维把视觉美感拆解成可控的 Shader、低显存管线与顺手工具，顺畅地在程序与美术之间“翻译”并落地需求。
+          </p>
         </div>
-        <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
       </div>
-      <div class="modal-body" id="modalBody"></div>
+
+      <!-- 01 核心能力 -->
+      <div class="about-section">
+        <div class="about-sec-head">01 · WHAT I DO / 核心能力与工程实践</div>
+        <div class="pillar-list" id="aboutPillars"></div>
+      </div>
+
+      <!-- 02 技术栈标签 -->
+      <div class="about-section">
+        <div class="about-sec-head">02 · TOOLKIT / 常用引擎与开发栈</div>
+        <div class="about-chips" id="aboutToolkit"></div>
+      </div>
+
+      <!-- 03 深度玩家履历 -->
+      <div class="about-section">
+        <div class="about-sec-head">03 · PLAYER PROFILE / 深度射击履历与游戏理解</div>
+        <div class="about-fps-box">
+          <div class="about-fps-head">
+            <span>TACTICAL &amp; EXTRACTION FPS · 4300h+</span>
+            <span>THE FINALS 最高段位 · 红宝石</span>
+          </div>
+          <div class="about-fps-bars" id="aboutFpsBars"></div>
+          <p class="about-fps-note">
+            重度战术竞技与撤离射击玩家——在《终极角逐》玩家逐渐流失、匹配变难时，主动组建好友小群并定期组织内战对抗，帮还在玩的朋友维持热度与凝聚力；平时也广谱体验《霍格沃茨之遗》等 3A 与合作策略作品，习惯带着 TA 视角观察材质可读性、天气/烟雾光影层次与高帧率端手画质权衡。
+          </p>
+        </div>
+      </div>
+
+      <!-- 04 屏幕之外的我 -->
+      <div class="about-section">
+        <div class="about-sec-head">04 · BEYOND THE SCREEN / 爱好与特质</div>
+        <div class="hobby-grid" id="aboutHobbies"></div>
+      </div>
+
+      <!-- 05 实习意向 -->
+      <div class="about-section">
+        <div class="about-sec-head">05 · AVAILABILITY / 实习意向与到岗</div>
+        <div class="avail-card">
+          <div class="avail-row"><b>求职方向</b><span>技术美术（TA）实习生（渲染 / 材质 LookDev / 工具管线 / PCG）· 3D 数据管线工程</span></div>
+          <div class="avail-row"><b>出勤保障</b><span>2028 届可灵活协调课表，保证 <strong>每周出勤 5 天、长期稳定实习 6 个月以上</strong></span></div>
+          <div class="avail-row"><b>意向城市</b><span>北京 / 深圳均可，全力配合线下及远程面试</span></div>
+        </div>
+      </div>
+
+      <div class="editorial-bottom-grid">
+        <button class="bottom-nav-card" id="aboutToProjects">
+          <span class="bnc-sub">全部 8 张唱片</span>
+          <span class="bnc-main">Explore projects ↗</span>
+        </button>
+        <button class="bottom-nav-card" id="aboutToContact">
+          <span class="bnc-sub">联系合作</span>
+          <span class="bnc-main">Let's talk ↗</span>
+        </button>
+        <a class="bottom-nav-card" href="./assets/易趣_实习简历.pdf" target="_blank" rel="noopener">
+          <span class="bnc-sub">单页终版</span>
+          <span class="bnc-main">Resume PDF ↗</span>
+        </a>
+      </div>
     </div>
+  </section>
+
+  <!-- ==================== 视图 6：#contact 联系页 ==================== -->
+  <section class="page-overlay page-editorial" id="pageContact" aria-label="联系易趣">
+    <div class="editorial-inner">
+      <button class="text-back-btn" data-back-home>← Back</button>
+
+      <div class="editorial-hero">
+        <h1 class="giant-title">Let's talk</h1>
+        <p class="editorial-lead">
+          聊聊技术美术实习、渲染与管线合作。<br />
+          北京 / 深圳均有意向 · 支持线下及远程交流。
+        </p>
+      </div>
+
+      <div class="contact-cards">
+        <button class="contact-row-card" id="copyEmailCard">
+          <span class="bnc-sub">Email（点击一键复制）</span>
+          <span class="bnc-main">3574610388@qq.com ↗</span>
+        </button>
+        <button class="contact-row-card" id="copyPhoneCard">
+          <span class="bnc-sub">Phone（点击一键复制）</span>
+          <span class="bnc-main">177-7315-0852 ↗</span>
+        </button>
+        <a class="contact-row-card" href="https://space.bilibili.com/3493142491826888" target="_blank" rel="noopener">
+          <span class="bnc-sub">Bilibili 实机演示主页</span>
+          <span class="bnc-main">--each- 个人空间 ↗</span>
+        </a>
+        <a class="contact-row-card" href="https://github.com/eason7467-sys" target="_blank" rel="noopener">
+          <span class="bnc-sub">GitHub 开源仓库（B2UE / 随课 4.0）</span>
+          <span class="bnc-main">github.com/eason7467-sys ↗</span>
+        </a>
+      </div>
+
+      <div class="editorial-bottom-grid two-col">
+        <a class="bottom-nav-card" href="./assets/易趣_实习简历.pdf" target="_blank" rel="noopener">
+          <span class="bnc-sub">下载 PDF</span>
+          <span class="bnc-main">查看技术美术简历 ↗</span>
+        </a>
+        <button class="bottom-nav-card" id="contactToProjects">
+          <span class="bnc-sub">全部 8 张唱片</span>
+          <span class="bnc-main">进入 3D 唱片架 ↗</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 全屏高清图片灯箱 -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightboxImg" alt="作品高清大图预览" />
+    <p id="lightboxCap"></p>
   </div>
 
-  <!-- 拆解图全屏放大灯箱 -->
-  <div class="lightbox" id="lightbox">
-    <img id="lightboxImg" alt="拆解图放大预览" />
-  </div>
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast">已复制</div>
 
-  <!-- 复制成功轻提示 -->
-  <div class="toast" id="toast">已复制到剪贴板</div>
-
+  <!-- 本地零跨域脚本：Three.js + 清吧爵士黑胶声学引擎 + 内嵌彩胶封面 + 作品数据 + 3D 唱机交互主引擎 -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./jazz-audio.js"></script>
+  <script src="./record-thumbs.js"></script>
   <script src="./portfolio-data.js"></script>
-  <script src="./app.js"></script>
+  <script src="./vinyl-scene.js"></script>
 </body>
 </html>
